@@ -13,6 +13,17 @@ Read it at the start of every session. It defines the scope, the work plan, the 
 
 The task breakdown for the hackathon (who does what, when, on which branch) is in this repository: [`docs/roadmap.md`](docs/roadmap.md). Read it at the start of every session too, and work only on the task you were given there. When a task changes status, update its row in `docs/roadmap.md` in the same pull request. It is not the README *Roadmap* section, which describes what would come after the hackathon.
 
+## One task per session
+
+Each Claude Code session handles **exactly one task** (a row of `docs/roadmap.md`, a review or an audit), so that its context holds only that task. A long session that chains tasks fills up with old diffs and decisions, gets compacted, and starts making mistakes.
+
+- **Start:** the session's first message names its task (roadmap row number). If it does not, propose the next ⬜ task whose dependencies are ✅ and that the roadmap gives to this user (its *Who* column, when there is one; ask if unclear), and start only once the user confirms it. A session started by the pilot session (`/pilot`) has its task confirmed already: do not ask again. Then read this file, the project note and the roadmap, and nothing more than the task needs.
+- **One session, one task:** a review and an audit each count as a task of their own; updating the task's own branch from its base is part of the task. A request that is not part of the current task (a new feature, a bug found elsewhere, a change to another part of the code) goes to a **new session**: say so to the user and hand it off (in the Claude desktop app, start a new session or hand the work off to one) instead of doing it here. Any fix to what this task changes is part of the task, and so is answering a question that changes nothing.
+- **Review fixes** belong to the task. Stopping at the end of the task ends the turn, not the session: when the review's findings come back to this session (from the pilot or the user), fix them here, since it already holds the context. If this session is gone, a new session starts from the pull request (`gh pr view <number> --comments`, `gh pr diff <number>`).
+- **End:** once the task's pull request is open and its checks have run, stop. Do not start the next task in this session. A session started by the pilot ends its turn with the report its brief asks for; the pilot starts the review and the next task. Otherwise, request the review yourself when the process level requires one (see *Branches and pull requests*), then tell the user which task comes next and suggest running `/pilot`, which starts each task in its own session; where `/pilot` is not available, give the one-line brief that starts it in a new session instead: `Task <#> of docs/roadmap.md: <task>, branch <branch>.`
+- **Nothing lives only in the conversation.** Anything the next session needs is written down before the session ends: in the pull request body, the roadmap row, and, for a decision, a word to the user so the project note can be updated. Documentation in `docs/` is updated as usual, but hand-off notes never go there, apart from the roadmap row (see *Repository hygiene*). A new session must be able to pick up from those alone.
+- **Parallel sessions** on the same machine each use their own git worktree (the desktop app's worktree option, or `claude --worktree`), never the same checkout, so they do not switch branches under each other.
+
 ## Stack and commands
 
 - Stack: Solidity (Foundry) on Arc mainnet (chain id 5042), Aave V4 and Morpho as lending venues, Circle CCTP / Gateway, Next.js + viem front end, Node keeper
@@ -175,3 +186,4 @@ Tone: concise, factual, professional. No marketing superlatives, no emoji in hea
 - The README and docs reflect the change (see the table above).
 - All changes are committed with conventional messages on a task branch, never on `main`.
 - If the task is done: the branch is pushed, a pull request is open, and a review by a separate agent has been requested when the process level (or crunch mode) requires one.
+- The task's roadmap row and pull request say everything the next session needs, and the session's turn ends with its report (see *One task per session*).
